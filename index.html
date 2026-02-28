@@ -1,0 +1,156 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="UTF-8" />
+		<title>Port Killer</title>
+
+		<style>
+			* {
+				box-sizing: border-box;
+			}
+
+			body {
+				margin: 0;
+				height: 100vh;
+				background: radial-gradient(circle at top left, #1e293b, #0f172a);
+				font-family: "Segoe UI", sans-serif;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				color: #e2e8f0;
+			}
+
+			.container {
+				width: 400px;
+				height: 260px;
+				padding: 30px;
+				background: rgba(30, 41, 59, 0.8);
+				backdrop-filter: blur(10px);
+				border-radius: 18px;
+				box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+				display: flex;
+				flex-direction: column;
+				justify-content: space-between;
+				position: relative;
+			}
+
+			.title {
+				font-size: 20px;
+				font-weight: 600;
+				letter-spacing: 1px;
+			}
+
+			.subtitle {
+				font-size: 12px;
+				color: #94a3b8;
+				margin-top: 4px;
+			}
+
+			.input-group {
+				margin-top: 25px;
+			}
+
+			input {
+				width: 100%;
+				padding: 14px;
+				border-radius: 12px;
+				border: 1px solid #334155;
+				background: #0f172a;
+				color: white;
+				font-size: 16px;
+				text-align: center;
+				outline: none;
+				transition: 0.2s;
+			}
+
+			input:focus {
+				outline: none;
+			}
+
+			button {
+				margin-top: 15px;
+				padding: 14px;
+				border-radius: 12px;
+				border: none;
+				font-size: 15px;
+				font-weight: 600;
+				cursor: pointer;
+				background: #3b82f6;
+				color: white;
+				transition: all 0.2s ease;
+			}
+
+			button:hover {
+				background: #2563eb;
+			}
+
+			button:active {
+				transform: scale(0.98);
+			}
+
+			.result {
+				font-size: 13px;
+				min-height: 20px;
+				margin-top: 15px;
+			}
+
+			.success {
+				color: #22c55e;
+			}
+
+			.error {
+				color: #ef4444;
+			}
+
+			.close {
+				position: absolute;
+				top: 12px;
+				right: 16px;
+				font-size: 14px;
+				cursor: pointer;
+				color: #64748b;
+			}
+
+			.close:hover {
+				color: white;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="container">
+			<div>
+				<div class="title">Port Killer</div>
+				<div class="subtitle">Terminate process by port number</div>
+
+				<div class="input-group">
+					<input id="port" type="number" placeholder="Enter port (e.g. 3000)" />
+					<button onclick="killPort()">Kill Process</button>
+				</div>
+
+				<div id="result" class="result"></div>
+			</div>
+		</div>
+
+		<script>
+			const { ipcRenderer } = require("electron");
+
+			function killPort() {
+				const port = document.getElementById("port").value;
+				if (!port) return;
+
+				const resultEl = document.getElementById("result");
+				resultEl.className = "result";
+				resultEl.innerHTML = "Searching...";
+
+				ipcRenderer.send("kill-port", port);
+			}
+
+			ipcRenderer.on("result", (_, data) => {
+				const el = document.getElementById("result");
+				el.className = data.success ? "result success" : "result error";
+				el.innerHTML = data.message;
+			});
+		</script>
+	</body>
+</html>
